@@ -1,0 +1,11 @@
+{
+  "name": "eslint-plugin-arch",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./index.mjs",
+  "files": ["index.mjs", "rules"],
+  "scripts": { "test": "node --test rules.test.mjs" },
+  "peerDependencies": { "eslint": ">=9", "@typescript-eslint/parser": ">=8" },
+  "devDependencies": { "eslint": "^9.39.5", "@typescript-eslint/parser": "^8.72.2", "typescript": "^5" }
+}
