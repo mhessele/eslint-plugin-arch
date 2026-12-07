@@ -1,12 +1,28 @@
 import { truncate } from "./shared.mjs";
 
 const DIRECTIVE =
-  /^\s*(?:eslint(?:-disable|-enable)?(?:-next-line|-line)?|globals?|exported|@ts-(?:ignore|expect-error|nocheck|check)|prettier-ignore|(?:istanbul|c8|v8)\s+ignore)\b/;
+  /^\s*(?:eslint(?:-disable|-enable)?(?:-next-line|-line)?|globals?|exported|@ts-(?:ignore|expect-error|nocheck|check)|prettier-ignore|deno-lint-ignore(?:-file)?|(?:istanbul|c8|v8)\s+ignore)\b/;
+
+const FUNCTIONAL = [
+  /^\/\s*<(?:reference|amd-)/,
+  /^\s*@(?:vitest|jest)-environment\b/,
+  /^\s*@vite-ignore\b/,
+  /^\s*webpack[A-Z]\w*:/,
+  /^\s*@jsx(?:ImportSource|Runtime|Frag)?\b/,
+  /^\s*@deno-types\b/,
+  /^\s*[#@]__(?:PURE|NO_SIDE_EFFECTS)__\s*$/,
+];
 
 export default {
   meta: {
     type: "problem",
-    schema: [],
+    schema: [
+      {
+        type: "object",
+        properties: { allow: { type: "array", items: { type: "string" } } },
+        additionalProperties: false,
+      },
+    ],
     messages: {
       comment: [
         'Comment found: "{{text}}". Comments are banned in this repo because they drift out of sync with the code they describe.',
@@ -31,10 +47,14 @@ export default {
   },
   create(context) {
     const sourceCode = context.sourceCode ?? context.getSourceCode();
+    const allowed = (context.options[0]?.allow ?? []).map((source) => new RegExp(source));
     return {
       Program() {
         for (const comment of sourceCode.getAllComments()) {
           if (comment.type === "Shebang") continue;
+          const body = comment.value.replace(/^\*+/, "");
+          if (FUNCTIONAL.some((pattern) => pattern.test(body))) continue;
+          if (allowed.some((pattern) => pattern.test(comment.value.trim()))) continue;
           const messageId = DIRECTIVE.test(comment.value.replace(/^\*+/, "")) ? "directive" : "comment";
           context.report({ loc: comment.loc, messageId, data: { text: truncate(comment.value) } });
         }

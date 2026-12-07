@@ -71,8 +71,8 @@ export default {
       if (to && inShared) {
         context.report({ node, messageId: "sharedImportsFeature", data });
       } else if (to && from && to.name === from.name) {
-        if (isPublicEntry(to)) context.report({ node, messageId: "selfEntry", data });
-      } else if (to && !isPublicEntry(to)) {
+        if (options.publicEntry !== false && isPublicEntry(to)) context.report({ node, messageId: "selfEntry", data });
+      } else if (to && options.publicEntry !== false && !isPublicEntry(to)) {
         context.report({ node, messageId: "deepImport", data });
       }
 

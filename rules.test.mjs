@@ -22,7 +22,17 @@ const ROUTE = at("src/app/billing/page.tsx");
 const SHARED = at("src/lib/format.ts");
 
 tester.run("no-comments", noComments, {
-  valid: [{ code: "const x = 1;" }, { code: "#!/usr/bin/env node\nconst x = 1;" }],
+  valid: [
+    { code: "const x = 1;" },
+    { code: "#!/usr/bin/env node\nconst x = 1;" },
+    { code: "// @vitest-environment jsdom\nconst x = 1;" },
+    { code: "/** @vitest-environment jsdom */\nconst x = 1;" },
+    { code: '/// <reference types="node" />\nconst x = 1;' },
+    { code: "const m = import(/* @vite-ignore */ name);" },
+    { code: 'const m = import(/* webpackChunkName: "a" */ "./a");' },
+    { code: "const y = /* @__PURE__ */ f();" },
+    { code: "// BEGIN REGION A\nconst x = 1;\n// END REGION A", options: [{ allow: ["^(BEGIN|END) REGION A$"] }] },
+  ],
   invalid: [
     { code: "// fetch the user first\nconst x = 1;", errors: [{ messageId: "comment" }] },
     { code: "/** Docs */\nfunction f() {}", errors: [{ messageId: "comment" }] },
@@ -32,6 +42,9 @@ tester.run("no-comments", noComments, {
     { code: "/* eslint-disable */\nconst x = 1;", errors: [{ message: /noInlineConfig/ }, { messageId: "directive" }] },
     { code: "// @ts-expect-error\nconst x: number = 'a';", errors: [{ messageId: "directive" }] },
     { code: "// @ts-ignore\nconst x = 1;", errors: [{ messageId: "directive" }] },
+    { code: "// deno-lint-ignore no-explicit-any\nconst x = 1;", errors: [{ messageId: "directive" }] },
+    { code: "// BEGIN REGION B\nconst x = 1;", options: [{ allow: ["^(BEGIN|END) REGION A$"] }], errors: [{ messageId: "comment" }] },
+    { code: "// see @vitest-environment docs\nconst x = 1;", errors: [{ messageId: "comment" }] },
   ],
 });
 
@@ -44,6 +57,8 @@ tester.run("feature-boundaries", featureBoundaries, {
     { filename: ROUTE, code: "import { Invoice } from '@/features/billing';" },
     { filename: CLAIMS_INDEX, code: "export { parse } from './lib/parse';" },
     { filename: BILLING, code: "import React from 'react';" },
+    { filename: BILLING, code: "import { parse } from '@/features/claims/lib/parse';", options: [{ publicEntry: false }] },
+    { filename: BILLING, code: "import { Invoice } from '@/features/billing';", options: [{ publicEntry: false }] },
   ],
   invalid: [
     { filename: BILLING, code: "import { parse } from '@/features/claims/lib/parse';", errors: [{ messageId: "deepImport" }] },
@@ -56,6 +71,8 @@ tester.run("feature-boundaries", featureBoundaries, {
     { filename: BILLING, code: "import { Invoice } from '..';", errors: [{ messageId: "selfEntry" }] },
     { filename: BILLING, code: "import { meta } from '@/app/billing/page';", errors: [{ messageId: "featureImportsApp" }] },
     { filename: SHARED, code: "import { parse } from '@/features/claims';", errors: [{ messageId: "sharedImportsFeature" }] },
+    { filename: SHARED, code: "import { parse } from '@/features/claims/lib/parse';", options: [{ publicEntry: false }], errors: [{ messageId: "sharedImportsFeature" }] },
+    { filename: BILLING, code: "import { meta } from '@/app/billing/page';", options: [{ publicEntry: false }], errors: [{ messageId: "featureImportsApp" }] },
   ],
 });
 
