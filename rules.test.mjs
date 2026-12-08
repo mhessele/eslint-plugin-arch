@@ -31,6 +31,9 @@ tester.run("no-comments", noComments, {
     { code: "const m = import(/* @vite-ignore */ name);" },
     { code: 'const m = import(/* webpackChunkName: "a" */ "./a");' },
     { code: "const y = /* @__PURE__ */ f();" },
+    { code: '// @ts-types="./vendor/lib.d.ts"\nimport { a } from "./vendor/lib.mjs";\nexport const b = a;' },
+    { code: '// @deno-types="./vendor/lib.d.ts"\nimport { a } from "./vendor/lib.mjs";\nexport const b = a;' },
+    { code: '// @ts-self-types="./lib.d.ts"\nexport const b = 1;' },
     { code: "// BEGIN REGION A\nconst x = 1;\n// END REGION A", options: [{ allow: ["^(BEGIN|END) REGION A$"] }] },
   ],
   invalid: [
@@ -45,6 +48,7 @@ tester.run("no-comments", noComments, {
     { code: "// deno-lint-ignore no-explicit-any\nconst x = 1;", errors: [{ messageId: "directive" }] },
     { code: "// BEGIN REGION B\nconst x = 1;", options: [{ allow: ["^(BEGIN|END) REGION A$"] }], errors: [{ messageId: "comment" }] },
     { code: "// see @vitest-environment docs\nconst x = 1;", errors: [{ messageId: "comment" }] },
+    { code: "// @ts-types are resolved by Deno\nconst x = 1;", errors: [{ messageId: "comment" }] },
   ],
 });
 

@@ -6,7 +6,7 @@ import noTypeEscapeHatches from "./rules/no-type-escape-hatches.mjs";
 import { DEFAULT_PATHS } from "./rules/shared.mjs";
 
 const plugin = {
-  meta: { name: "eslint-plugin-arch", version: "1.0.1" },
+  meta: { name: "eslint-plugin-arch", version: "1.0.2" },
   rules: {
     "banned-imports": bannedImports,
     "feature-boundaries": featureBoundaries,

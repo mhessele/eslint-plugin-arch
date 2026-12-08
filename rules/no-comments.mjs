@@ -9,7 +9,7 @@ const FUNCTIONAL = [
   /^\s*@vite-ignore\b/,
   /^\s*webpack[A-Z]\w*:/,
   /^\s*@jsx(?:ImportSource|Runtime|Frag)?\b/,
-  /^\s*@deno-types\b/,
+  /^\s*@(?:deno-types|ts-types|ts-self-types)=/,
   /^\s*[#@]__(?:PURE|NO_SIDE_EFFECTS)__\s*$/,
 ];
 
