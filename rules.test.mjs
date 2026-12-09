@@ -120,6 +120,10 @@ tester.run("no-type-escape-hatches", noTypeEscapeHatches, {
     { code: "const x: unknown = 1;" },
     { code: "const x = y as string;" },
     { code: "const x = y ?? 'default';" },
+    { code: "function f<T extends object>(a: T) { return a; }" },
+    { code: "function f(a: Record<string, never>) { return a; }" },
+    { code: "function f(a: never): never { throw new Error(String(a)); }" },
+    { code: "const f: () => void = () => {};" },
   ],
   invalid: [
     { code: "const x: any = 1;", errors: [{ messageId: "any" }] },
@@ -127,5 +131,16 @@ tester.run("no-type-escape-hatches", noTypeEscapeHatches, {
     { code: "function f(a: Record<string, any>) {}", errors: [{ messageId: "any" }] },
     { code: "const x = y as unknown as Patient;", errors: [{ messageId: "doubleCast" }] },
     { code: "const n = user!.name;", errors: [{ messageId: "nonNull" }] },
+    { code: "handler(request as never);", errors: [{ messageId: "neverCast" }] },
+    {
+      code: "const x = <never>y;",
+      languageOptions: { parser: tsParser, parserOptions: { ecmaFeatures: { jsx: false } } },
+      errors: [{ messageId: "neverCast" }],
+    },
+    { code: "const x = y as unknown as never;", errors: [{ messageId: "neverCast" }] },
+    { code: "function f(cb: Function) {}", errors: [{ messageId: "looseType" }] },
+    { code: "function f(a: object) {}", errors: [{ messageId: "looseType" }] },
+    { code: "function f(a: {}) {}", errors: [{ messageId: "looseType" }] },
+    { code: "const x = y as object;", errors: [{ messageId: "looseType" }] },
   ],
 });
